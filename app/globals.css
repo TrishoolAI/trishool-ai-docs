@@ -1,0 +1,57 @@
+:root {
+  --nextra-primary-hue: 212deg;
+  --nextra-primary-saturation: 100%;
+  --nextra-primary-lightness: 45%;
+  --nextra-bg: 250, 250, 250;
+  --nextra-content-width: 90rem;
+}
+
+.dark {
+  --nextra-primary-hue: 204deg;
+  --nextra-primary-saturation: 100%;
+  --nextra-primary-lightness: 55%;
+  --nextra-bg: 17, 17, 17;
+}
+
+html {
+  background: rgb(var(--nextra-bg));
+}
+
+body {
+  font-feature-settings: 'rlig' 1, 'calt' 1, 'ss01' 1;
+}
+
+.trishool-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.trishool-brand__logo {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: block;
+  object-fit: contain;
+}
+
+.trishool-brand__wordmark {
+  line-height: 1;
+}
+
+.nextra-sidebar-container {
+  font-size: 0.975rem;
+}
+
+.nextra-sidebar-container a {
+  border-radius: 0.5rem;
+}
+
+.nextra-body-typesetting-article h1 {
+  letter-spacing: -0.03em;
+}
+
+.nextra-body-typesetting-article h2 {
+  letter-spacing: -0.025em;
+}

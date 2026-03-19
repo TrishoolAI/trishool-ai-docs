@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.open-next/
+.astro/
+dist/
+.vercel/
+public/_pagefind/
+.wrangler/
+.starlight_tmp/
+.npm-cache/
+cf-next-tmp/
+cf-next-workers/
+.DS_Store
