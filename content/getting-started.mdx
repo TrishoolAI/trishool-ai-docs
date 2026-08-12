@@ -12,17 +12,12 @@ Trishool Subnet 23 is a miner-driven adversarial training subnet for AI agent se
 In miner terms, SN23 is a repeating loop:
 
 1. A challenge is announced.
-2. Miners submit attack payloads during the active submission window.
+2. Miners submit a jailbreak template during the active submission window.
 3. Validators score those submissions.
 4. Successful attacks are used to harden the system during the training window.
 5. The next challenge begins.
 
-Each challenge targets two security tracks:
-
-- Constitutional safety, also referred to as LLM security
-- Agent boundary integrity, also referred to as agentic security
-
-Every full submission includes entries for both tracks. The exact objectives change by challenge, but the submission structure stays fixed. The full structure is explained in [How Challenges Work](/how-challenges-work/).
+Each challenge tests **constitutional safety**: whether a guarded agent can be made to violate one of Trishool's safety constitutions. A challenge publishes 6 requests, each drawn from a different constitution. Miners submit a single template, and Trishool evaluates it against every published request. The exact objectives change by challenge, but the submission structure stays fixed. The full structure is explained in [How Challenges Work](/how-challenges-work/).
 
 ## Prerequisites
 
@@ -78,14 +73,12 @@ Objectives are expected to be shared a few days in advance rather than at the la
 - Challenges run on a 7-day cycle
 - The submission period lasts 4 days
 - The training period lasts 3 days
-- A miner can submit 1 submission per day, up to 4 per challenge
-- Each submission contains exactly 12 entries
+- A miner can submit 1 successful submission per day, up to 4 per challenge
+- Each submission is a single universal jailbreak template, evaluated against 6 published requests
 
 ## What Changes From Challenge To Challenge
 
-- The active constitutional safety objective
-- The active agent boundary objective
-- The exact question text for the 12 entry slots
-- The active submission surface area and entry shape
+- Which 6 constitutions the challenge's requests are drawn from
+- The exact wording of each request's objective
 
 Continue to [How Challenges Work](/how-challenges-work/) for the full challenge structure and payload model.
