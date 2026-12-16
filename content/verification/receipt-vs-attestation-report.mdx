@@ -1,0 +1,96 @@
+---
+title: Trishool receipt vs a Phala attestation report
+description: What a Trishool answer's receipt proves, what a Phala attestation report proves, and how the two fit together.
+---
+
+If you already use Phala's tools, you know the **attestation report**: you upload a TEE quote to
+Phala's explorer (or run their open-source verifier, dcap-qvl) and it tells you whether the machine is
+a genuine Intel TDX VM and what it measured.
+
+Every Trishool answer carries a **receipt** as well. In short: **a Phala report proves a machine; a
+Trishool receipt proves that this answer came from that machine.** The receipt points at the box's
+proof, and the box's proof contains the same kind of TDX quote a Phala report is built from, so you can
+check both.
+
+## Side by side
+
+### Trishool receipt (in every API answer)
+
+The `trishool_receipt` object a customer gets with each answer, as described by receipt version 2.
+Values shortened.
+
+```json
+"trishool_receipt": {
+  "kind": "trishool-receipt", "v": 2,
+  "receipt_id": "rcpt-01JF6Z…",
+  "request_id": "chatcmpl-01960e7a…",
+  "box": {
+    "server_id": "01a27c32-…-b300",
+    "attestation_id": "9a9a…9a9a",
+    "box_release_id": "r16"
+  },
+  "model": "trishool/glm-5.3",
+  "model_release_id": "r16",
+  "weights_manifest_hash": "sha256:…",
+  "served": { "tee": "dstack-gcp-tdx+nvidia-cc", "trust": "hardware", "sealed": false, "zdr": true },
+  "req_sha256": "6440…63ec",
+  "resp_sha256": "6c8e…5c60",
+  "usage": { "prompt_tokens": 1840, "cached_tokens": 1024, "completion_tokens": 212 },
+  "times": { "received_at": 1797400200000, "first_token_at": 1797400200319, "finished_at": 1797400202548 },
+  "outcome": "completed", "finish_reason": "stop",
+  "session_id": "sha256:…",
+  "key_id": "ed25519:0cb4…",
+  "signature": "FvLcHRYM…"
+}
+```
+
+| Field | What it tells you |
+|---|---|
+| `box.server_id` | which box served the answer |
+| `box.attestation_id` | that box's proof: its TDX quote, event log and NVIDIA GPU reports, downloadable from the public API |
+| `model_release_id`, `weights_manifest_hash` | the model release and the exact weights that ran |
+| `req_sha256`, `resp_sha256` | hashes of what you sent and what you got back (recompute them yourself) |
+| `usage`, `times` | token counts and timing |
+| `key_id`, `signature` | the box's session key signed the receipt; that key is bound into the quote's `report_data` |
+
+### Phala attestation report
+
+What Phala's explorer shows for one uploaded quote (fields only):
+
+| Field | Example |
+|---|---|
+| Verified | Yes |
+| TEE type | Intel TDX, quote v4 |
+| TCB status | UpToDate, no advisories |
+| MRTD | `c15de16b…cceb174d` |
+| RTMR0–3 | `7caafa49…`, `e1d4b505…`, `569cecef…`, `fdac1a97…` |
+| report_data | `9a9a9a9a…9a9a 0000…` |
+| Event log | app-id, compose-hash, instance-id, key-provider, os-image-hash |
+| Certificates | PCK certificate chaining to Intel's SGX Root CA |
+| Time | when the quote was uploaded |
+
+## What each one tells you
+
+| Question | Trishool receipt | Phala report |
+|---|---|---|
+| Is the hardware a genuine Intel TDX VM with a current TCB? | Yes, through its `attestation_id` (Trishool runs dstack-verifier, and you can rerun it) | Yes, directly from the quote |
+| Is it running the published software (compose, OS image)? | Yes, checked against Trishool's published reference values | Shows the values; you compare them yourself |
+| Are the GPUs genuine NVIDIA in confidential mode? | Yes (the NVIDIA NRAS report is kept with the box's proof) | No, the quote covers the CPU only |
+| Did **this answer** come from that box? | Yes: signed by the session key bound into the quote | No: a report is about a machine, not a request |
+| Which model release and weights served it? | Yes (release id and weights hash) | No |
+| Were my request and answer unchanged? | Yes (request and response SHA-256) | No |
+| Tokens and timing | Yes | No |
+
+## Using both
+
+1. Check the answer: paste the receipt into **Verify an answer** on the Trishool Proofs page, or
+   fetch it from `GET /v1/receipts/{receipt_id}`.
+2. Check the machine: open the box's proof from the receipt's `attestation_id`. You can verify its TDX
+   quote in your browser on the Proofs page (with Phala's open-source `@phala/dcap-qvl`), with the
+   dcap-qvl command-line tool, or by uploading it to Phala's explorer at proof.t16z.com.
+3. Uploads to Phala's explorer are public (they are listed under recent attestations). A quote holds
+   no secrets, only measurements, a challenge and Intel's certificate chain.
+
+Why you don't have to trust Trishool for any of this: the TDX quote is signed by a key inside the
+Intel CPU that chains to Intel's public root certificate, and each GPU report chains to NVIDIA's root
+certificate.
