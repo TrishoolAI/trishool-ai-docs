@@ -55,6 +55,20 @@ test('sidebar keeps FAQ as the last top-level item', async () => {
     '/getting-started',
     '/how-challenges-work',
     '/validation-scoring-and-rewards',
+    '/verification',
     '/faq',
   ])
+})
+
+test('the Verification section holds the receipt vs attestation report comparison', async () => {
+  const filePaths = await findMetaAndPageFilePaths({ dir, cwd, contentDir: 'content' })
+  const { pageMap } = convertToPageMap({ filePaths, basePath: '', locale: '' })
+  const normalizedPageMap = normalizePageMap(await materializePageMap(pageMap))
+
+  const verification = normalizedPageMap.find((item) => item.route === '/verification')
+  assert.ok(verification, 'no /verification section')
+  assert.deepEqual(
+    verification.children.filter((item) => 'route' in item).map((item) => item.route),
+    ['/verification/receipt-vs-attestation-report'],
+  )
 })
