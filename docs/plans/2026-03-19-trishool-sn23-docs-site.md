@@ -45,7 +45,7 @@ Create a miner-first public documentation repo for Trishool SN23 using `Astro St
 - Treat explicit `TBD` items and unresolved internal questions as blockers or exclusions, not publishable content.
 
 ### 2. SME Review Of Blockers
-- Review the gap register with the relevant Trishool/Astroware decision-makers.
+- Review the gap register with the relevant Trishool decision-makers.
 - Resolve or defer each blocked item.
 - Freeze an approved public fact set before broad content generation begins.
 
